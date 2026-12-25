@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柳州好物 · 特产商城</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#333;font-family:Arial,sans-serif}
+header{background:#b63826;color:white;padding:28px 16px;text-align:center}
+header h1{margin:0}
+main{max-width:800px;margin:auto;padding:16px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;padding:16px;border-radius:14px;box-shadow:0 2px 8px #0001}
+.emoji{font-size:58px;text-align:center;background:#fff5e5;border-radius:10px;padding:20px 0}
+.price{color:#b63826;font-size:20px;font-weight:bold}
+button{background:#b63826;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer}
+.product button{width:100%}
+.cart{background:white;padding:16px;border-radius:14px;margin-top:20px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+footer{text-align:center;color:#888;padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>柳州好物</h1>
+<p>广西特产 · 家乡味道</p>
+</header>
+<main>
+<h2>精选特产</h2>
+<div class="products" id="products"></div>
+<section class="cart">
+<h2>🛒 我的购物车</h2>
+<div id="cart"></div>
+<h3>合计：¥<span id="total">0.00</span></h3>
+<button onclick="checkout()">生成订单</button>
+<pre id="order" style="white-space:pre-wrap"></pre>
+</section>
+</main>
+<footer>柳州好物 · 开源商城演示版</footer>
+<script>
+const products = [
+ {name:'柳州螺蛳粉',price:12.9,icon:'🍜',unit:'袋'},
+ {name:'融安金桔',price:29.9,icon:'🍊',unit:'斤'},
+ {name:'柳州酸笋',price:9.9,icon:'🎋',unit:'袋'},
+ {name:'广西辣椒酱',price:15.9,icon:'🌶️',unit:'瓶'}
+];
+const cart = {};
+document.getElementById('products').innerHTML =
+products.map((p,i)=>`
+<div class="product">
+<div class="emoji">${p.icon}</div>
+<h3>${p.name}</h3>
+<p class="price">¥${p.price.toFixed(2)}/${p.unit}</p>
+<button onclick="change(${i},1)">加入购物车</button>
+</div>`).join('');
+function change(i,n){
+ cart[i]=Math.max(0,(cart[i]||0)+n);
+ document.getElementById('order').textContent='';
+ render();
+}
+function total(){
+ return products.reduce((s,p,i)=>s+p.price*(cart[i]||0),0);
+}
+function render(){
+ document.getElementById('cart').innerHTML =
+ products.map((p,i)=>cart[i]?`
+ <div class="item">
+ <span>${p.name}</span>
+ <div>
+ <button onclick="change(${i},-1)">−</button>
+ ${cart[i]}
+ <button onclick="change(${i},1)">+</button>
+ </div>
+ </div>`:'').join('')||'购物车为空';
+ document.getElementById('total').textContent=total().toFixed(2);
+}
+function checkout(){
+ if(!total()){alert('请先选择商品');return;}
+ const details=products.map((p,i)=>cart[i]?
+ `${p.name} × ${cart[i]}${p.unit}`:'').filter(Boolean);
+ document.getElementById('order').textContent=
+ ['订单预览',...details,'合计：¥'+total().toFixed(2),
+ '演示订单，尚未发送给商家。'].join('\n');
+}
+render();
+</script>
+</body>
+</html>
